@@ -1,7 +1,4 @@
-/* Every --rnd-* custom property is declared here; components only read them.
-   The wrapper carries the site theme (the plugin's inline style beats these defaults) and the
-   light card palette. The hero re-declares only its dark surfaces: re-declaring tint or accent
-   there would shadow the wrapper's inline theme. */
+
 .rnd-event-page {
   --rnd-tint: #0f0f0f;
   --rnd-accent: #e8622a;
@@ -24,7 +21,6 @@
   --rnd-text-muted: #777;
 }
 
-/* ─── Island nav: rendered by the site's layout, outside the themed wrapper, so no --rnd-* reads ─── */
 
 .rnd-islands {
   position: fixed;
@@ -544,6 +540,259 @@
   bottom: -3px;
   right: -12px;
   transform: rotate(-42deg);
+}
+
+.rnd-poster-tall {
+  aspect-ratio: 3/4;
+}
+
+/* ─── Polaroid poster ─── */
+
+.rnd-polaroid {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  background: #f4f1ec;
+}
+
+.rnd-polaroid__inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4cqw 4cqw 2cqw;
+}
+
+.rnd-polaroid__photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #333;
+}
+
+.rnd-polaroid__photo .rnd-poster-img {
+  position: absolute;
+  inset: 0;
+}
+
+.rnd-polaroid__caption {
+  margin: 0;
+  padding: 2.5cqw 0 3.5cqw;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 3.6cqw;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #6b6255;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Art posters (color block and window) ─── */
+
+.rnd-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  font-family: inherit;
+}
+
+.rnd-art--block {
+  background-color: var(--rnd-art-field);
+}
+
+.rnd-art--window {
+  background-color: var(--rnd-art-bg);
+}
+
+.rnd-art__giant {
+  position: absolute;
+  left: -1cqw;
+  right: 0;
+  bottom: -11cqw;
+  margin: 0;
+  font-size: 52cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--rnd-art-ghost);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.rnd-art__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8cqw 8cqw 0;
+  text-align: left;
+}
+
+.rnd-art__place {
+  margin: 0;
+  max-width: 100%;
+  font-size: 2.7cqw;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rnd-art-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rnd-art__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  width: 100%;
+  margin: 9cqw 0 -0.08em;
+  padding-bottom: 0.08em;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--rnd-art-ink);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.rnd-art__title--lg { font-size: 11.5cqw; }
+.rnd-art__title--md { font-size: 9cqw; }
+.rnd-art__title--sm { font-size: 7cqw; }
+
+.rnd-art__time {
+  margin: 6cqw 0 0;
+  font-size: 6.5cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rnd-art-accent);
+}
+
+.rnd-art__date {
+  margin: 1cqw 0 0;
+  font-size: 3.3cqw;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rnd-art-soft);
+}
+
+.rnd-art__frame {
+  position: absolute;
+  inset: 3.5cqw;
+  border: 0.5px solid var(--rnd-art-line);
+  pointer-events: none;
+}
+
+.rnd-art__body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8cqw 11cqw 7.5cqw;
+  text-align: center;
+}
+
+.rnd-art__logo {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12cqw;
+  height: 12cqw;
+  padding: 2.8cqw;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--rnd-art-mute);
+  overflow: hidden;
+}
+
+.rnd-art__logo-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rnd-art__logo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.rnd-art--window .rnd-art__title {
+  margin-top: 5.5cqw;
+  letter-spacing: 0.06em;
+  line-height: 1.08;
+}
+
+.rnd-art--window .rnd-art__title--lg { font-size: 9cqw; }
+.rnd-art--window .rnd-art__title--md { font-size: 7.5cqw; }
+.rnd-art--window .rnd-art__title--sm { font-size: 6cqw; }
+
+.rnd-art--window .rnd-art__time {
+  margin-top: 4cqw;
+  font-size: 6cqw;
+  letter-spacing: 0.05em;
+  color: var(--rnd-art-text);
+}
+
+.rnd-art--window .rnd-art__date {
+  letter-spacing: 0.13em;
+  color: var(--rnd-art-mute);
+}
+
+.rnd-art--window .rnd-art__place {
+  margin-top: 4cqw;
+  letter-spacing: 0.12em;
+  color: var(--rnd-art-mute);
+}
+
+.rnd-art__box {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-top: 4.5cqw;
+  border-radius: 9cqw;
+  overflow: hidden;
+  background: var(--rnd-art-tone);
+}
+
+.rnd-art__box-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.rnd-art__box-gen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: radial-gradient(var(--rnd-art-dots) 0.7cqw, transparent 0.8cqw);
+  background-size: 6cqw 6cqw;
+}
+
+.rnd-art__word {
+  font-size: 34cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--rnd-art-ink);
 }
 
 .rnd-content {

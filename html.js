@@ -7,20 +7,108 @@ const ICON_DATE = '<svg class="rnd-info-icon-svg" viewBox="0 0 24 24" fill="none
 const ICON_PLACE = '<svg class="rnd-info-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>'
 const CHEVRON = '<svg class="rnd-card__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
 
+// ─── Poster ───
+
+const POSTER_FRAMES = ['upload', 'default', 'window', 'polaroid']
+const SAFE_VAR = /^[#a-z0-9(),.%\s-]+$/i
+
+function posterOf(e) {
+  const p = (e.metadata && e.metadata.poster) || null
+  if (!p) return { frame: 'upload', photo: !!e.image }
+  return { ...p, frame: POSTER_FRAMES.includes(p.frame) ? p.frame : 'upload', photo: !!(p.photo && e.image) }
+}
+
+function posterImg(e) {
+  return `<img class="rnd-poster-img" src="${esc(e.image)}" alt="${esc(e.imageAlt)}" data-rnd-attr="src:image;alt:imageAlt" fetchpriority="high" decoding="async">`
+}
+
+function artVars(look) {
+  return Object.keys(look || {})
+    .filter(k => /^[a-z]+$/i.test(k) && SAFE_VAR.test(String(look[k])))
+    .map(k => `--rnd-art-${k}:${look[k]}`)
+    .join(';')
+}
+
+function artSize(title) {
+  const n = String(title || '').length
+  return n <= 14 ? 'lg' : n <= 32 ? 'md' : 'sm'
+}
+
+function artShell(e, p, variant, body) {
+  const label = [e.title, p.time, p.date, p.place].filter(Boolean).join(', ')
+  return `<div class="rnd-art rnd-art--${variant}" style="${esc(artVars(p.look))}" role="img" aria-label="${esc(label)}">${body}</div>`
+}
+
+function artTitle(e) {
+  return `<p class="rnd-art__title rnd-art__title--${artSize(e.title)}" data-rnd="title">${esc(e.title)}</p>`
+}
+
+function polaroidFace(e) {
+  return `<div class="rnd-polaroid">
+          <div class="rnd-polaroid__inner">
+            <div class="rnd-polaroid__photo">${posterImg(e)}</div>
+            <p class="rnd-polaroid__caption" data-rnd="title">${esc(e.title)}</p>
+          </div>
+        </div>`
+}
+
+function blockFace(e, p) {
+  return artShell(e, p, 'block', `
+          ${p.weekday ? `<p class="rnd-art__giant" aria-hidden="true">${esc(p.weekday)}</p>` : ''}
+          <div class="rnd-art__text" aria-hidden="true">
+            ${p.place ? `<p class="rnd-art__place">${esc(p.place)}</p>` : ''}
+            ${artTitle(e)}
+            ${p.time ? `<p class="rnd-art__time">${esc(p.time)}</p>` : ''}
+            ${p.date ? `<p class="rnd-art__date">${esc(p.date)}</p>` : ''}
+          </div>`)
+}
+
+function windowFace(e, p) {
+  const logo = safeUrl(p.logo)
+  const paths = (Array.isArray(p.icon) ? p.icon : []).map(d => `<path d="${esc(d)}"></path>`).join('')
+  const mark = logo
+    ? `<img class="rnd-art__logo-img" src="${esc(logo)}" alt="">`
+    : `<svg class="rnd-art__logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
+  const box = p.photo
+    ? `<div class="rnd-art__box-photo">${posterImg(e)}</div>`
+    : `<div class="rnd-art__box-gen">${p.weekday ? `<span class="rnd-art__word">${esc(p.weekday)}</span>` : ''}</div>`
+  return artShell(e, p, 'window', `
+          <div class="rnd-art__frame" aria-hidden="true"></div>
+          <div class="rnd-art__body" aria-hidden="true">
+            <div class="rnd-art__logo">${mark}</div>
+            ${artTitle(e)}
+            ${p.time ? `<p class="rnd-art__time">${esc(p.time)}</p>` : ''}
+            ${p.date ? `<p class="rnd-art__date">${esc(p.date)}</p>` : ''}
+            <div class="rnd-art__box">${box}</div>
+            ${p.place ? `<p class="rnd-art__place">${esc(p.place)}</p>` : ''}
+          </div>`)
+}
+
+function posterCol(e) {
+  const p = posterOf(e)
+  const art = p.frame === 'default' || p.frame === 'window'
+  if (!art && !p.photo) return ''
+  const face = p.frame === 'polaroid' ? polaroidFace(e)
+    : p.frame === 'window' ? windowFace(e, p)
+    : p.frame === 'default' ? blockFace(e, p)
+    : posterImg(e)
+  const tapes = (p.frame === 'polaroid' ? ['tl', 'tr'] : ['tl', 'tr', 'bl', 'br'])
+    .map(pos => `<div class="rnd-tape rnd-${pos}"></div>`)
+    .join('')
+  return `
+    <div class="rnd-poster-col">
+      <div class="rnd-poster${p.frame === 'upload' ? '' : ' rnd-poster-tall'}">
+        <div class="rnd-poster-sheet">${face}</div>
+        ${tapes}
+      </div>
+    </div>`
+}
+
+// ─── Hero ───
+
 function hero(e) {
   const src = e.image
-  const poster = src ? `
-    <div class="rnd-poster-col">
-      <div class="rnd-poster">
-        <div class="rnd-poster-sheet">
-          <img class="rnd-poster-img" src="${esc(src)}" alt="${esc(e.imageAlt)}" data-rnd-attr="src:image;alt:imageAlt" fetchpriority="high" decoding="async">
-        </div>
-        <div class="rnd-tape rnd-tl"></div>
-        <div class="rnd-tape rnd-tr"></div>
-        <div class="rnd-tape rnd-bl"></div>
-        <div class="rnd-tape rnd-br"></div>
-      </div>
-    </div>` : ''
+  const poster = posterCol(e)
   const cta = e.cta ? `
         <div class="rnd-actions">
           <a class="rnd-rsvp-btn" data-rnd-attr="href:ticketUrl" href="${esc(e.cta.url)}" target="_blank" rel="noopener noreferrer">${esc(e.cta.label)}</a>
@@ -29,7 +117,7 @@ function hero(e) {
   return `<section class="rnd-event-hero" data-id="${esc(e.id)}" data-updated-at="${esc(e.updated_at)}">
   ${src ? `<div class="rnd-hero-bg" aria-hidden="true"><img class="rnd-hero-bg-img" src="${esc(src)}" alt="" data-rnd-attr="src:image" decoding="async"></div>` : ''}
   <div class="rnd-hero-overlay" aria-hidden="true"></div>
-  <div class="rnd-inner${src ? '' : ' rnd-solo'}">${poster}
+  <div class="rnd-inner${poster ? '' : ' rnd-solo'}">${poster}
     <div class="rnd-content">
       <div class="rnd-hero-content">
         ${e.purpose ? `<span class="rnd-category" data-rnd="purpose">${esc(e.purpose)}</span>` : ''}

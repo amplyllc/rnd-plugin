@@ -86,7 +86,7 @@ listen for it. Any element with `data-rnd-over` is removed once that time passes
 
 - `rndSite.pages`: each workspace's `page` item, keyed by slug (`rndSite.pages["page-slug"]`).
   `rndSite.page`: the first workspace's page, or `null`. Fields in `.metadata`: `kind` (`venue` or
-  `organization`), `name`, `address` (joined, venues only), `city`, `state`, `zip`, `phone`, `email`,
+  `organization`), `name`, `address` (joined), `city`, `state`, `zip`, `lat`, `lng` (venues only), `phone`, `email`,
   `website`, `hours`, `social` (`{ platform: url }`), `logo`, `cover`, `brand_color`, `cards`.
 - `rndSite.hero`, `rndSite.announcement`: the site's hero and banner (`title`, `summary`, `url`,
   `starts_at`, `ends_at`), or `null`. A hero has no image of its own; use `rndSite.page.metadata.cover`.
@@ -103,7 +103,7 @@ cached 60 s at the edge, no keys. Always fetch the whole workspace; there is no 
 |---|---|---|
 | `page` | first item | page facts above; `metadata.kind` is `venue` or `organization` |
 | `hero`, `announcement` | published only | |
-| `event` | upcoming and ongoing | events at the page or hosted by it; `metadata.cards` are the event's info sections |
+| `event` | upcoming and ongoing | events at the page or hosted by it; `metadata.cards` are the event's info sections; `metadata.poster` is the poster style (`frame`: `upload`, `default`, `window` or `polaroid`) with its photo, date, time, place, icon, logo and look |
 
 - A regular (repeating) event is one item per upcoming date: id `{uuid}:{YYYY-MM-DD}`, slug
   `{slug}-{YYYY-MM-DD}`, up to its last date, plus a tombstone for the series id so an old series

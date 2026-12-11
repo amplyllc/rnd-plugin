@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0
+
+- Event pages show the poster style the owner picked: the taped upload, a polaroid with the
+  title as its caption, the color block, or the window poster. The color block and window
+  posters are drawn from the event's title, date, time, place and look, so they show with no
+  photo. The look is the owner's choice, not a site setting.
+- The poster fonts follow your site's fonts. Run Roundpit's API first: until it sends
+  `metadata.poster`, event pages keep the taped upload poster.
+- `rnd.css` grows by about 190 lines. Sites that override `.rnd-poster` keep working; the
+  polaroid and art posters use `.rnd-poster-tall`, `.rnd-polaroid*` and `.rnd-art*`.
+
 ## 2.0.0
 
 - A workspace is a page slug: a venue or an organization. Usernames no longer work; put the
